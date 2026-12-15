@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-tsubasa
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.tsubasaflightfareontology.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-tsubasa")
+  (:iri-base "https://itonami.cloud/ns/tsubasa-flight-fare-ontology#")
+
+  (class :tsubasa-flight-fare-ontology/FareRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:tsubasa-flight-fare-ontology/DomainGovernedArtifact])
+    (:primary-key :tsubasa-flight-fare-ontology/entityId)
+    (:required [:tsubasa-flight-fare-ontology/entityId :tsubasa-flight-fare-ontology/headlineFare :tsubasa-flight-fare-ontology/checkedBagFee :tsubasa-flight-fare-ontology/trueTotalCost :tsubasa-flight-fare-ontology/co2EmissionsKg :tsubasa-flight-fare-ontology/airlineCode :tsubasa-flight-fare-ontology/bookingUrl])
+    (:invariant "For any RoutePlan with completed searchStatus, the associated FareRecords must contain at least one record where isGreenest is true, one whe")
+    (:meaning "Enforces that every fare search result set includes the cheapest, greenest, and fastest options side by side, preventing a low-fare/high-CO₂"))
+
+  (class :tsubasa-flight-fare-ontology/RoutePlan
+    (:extends [:kotoba/Resource])
+    (:implements [:tsubasa-flight-fare-ontology/DomainGovernedArtifact])
+    (:primary-key :tsubasa-flight-fare-ontology/entityId)
+    (:required [:tsubasa-flight-fare-ontology/entityId :tsubasa-flight-fare-ontology/originCode :tsubasa-flight-fare-ontology/destinationCode :tsubasa-flight-fare-ontology/departureDate :tsubasa-flight-fare-ontology/tripType :tsubasa-flight-fare-ontology/passengerCount :tsubasa-flight-fare-ontology/searchStatus])
+    (:invariant "For any IdentityRecord, the anonymousId must be a pseudonymous token that is rotated before sessionDurationMinutes elapses, and no property")
+    (:meaning "Guarantees that tsubasa never retains personally identifiable search data, enforcing the privacy-first design principle."))
+
+  (class :tsubasa-flight-fare-ontology/SocialSignal
+    (:extends [:kotoba/Resource])
+    (:implements [:tsubasa-flight-fare-ontology/DomainGovernedArtifact])
+    (:primary-key :tsubasa-flight-fare-ontology/entityId)
+    (:required [:tsubasa-flight-fare-ontology/entityId :tsubasa-flight-fare-ontology/platform :tsubasa-flight-fare-ontology/postContent :tsubasa-flight-fare-ontology/sentimentScore :tsubasa-flight-fare-ontology/engagementCount :tsubasa-flight-fare-ontology/ingestedAt :tsubasa-flight-fare-ontology/isRelevant])
+    (:invariant "For every FareRecord, the bookingUrl must not contain query parameters matching known affiliate or tracking patterns, and must resolve to th")
+    (:meaning "Ensures that every fare option links only to the airline's own booking page with no affiliate or tracking parameters, maintaining tsubasa's"))
+
+  (class :tsubasa-flight-fare-ontology/FareDigest
+    (:extends [:kotoba/Resource])
+    (:implements [:tsubasa-flight-fare-ontology/DomainGovernedArtifact])
+    (:primary-key :tsubasa-flight-fare-ontology/entityId)
+    (:required [:tsubasa-flight-fare-ontology/entityId :tsubasa-flight-fare-ontology/digestDate :tsubasa-flight-fare-ontology/totalRoutesScanned :tsubasa-flight-fare-ontology/averageTrueTotalCost :tsubasa-flight-fare-ontology/lowestFareFound :tsubasa-flight-fare-ontology/anomalyCount :tsubasa-flight-fare-ontology/generatedAt])
+    (:invariant "For any FareDigest, the totalRoutesScanned must equal the count of linked RoutePlans, and the lowestFareFound must equal the minimum trueTot")
+    (:meaning "Maintains referential integrity between FareDigest and its constituent RoutePlans, ensuring the digest accurately reflects the aggregated da"))
+
+  (class :tsubasa-flight-fare-ontology/IdentityRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:tsubasa-flight-fare-ontology/DomainGovernedArtifact])
+    (:primary-key :tsubasa-flight-fare-ontology/entityId)
+    (:required [:tsubasa-flight-fare-ontology/entityId :tsubasa-flight-fare-ontology/anonymousId :tsubasa-flight-fare-ontology/sessionDurationMinutes :tsubasa-flight-fare-ontology/isRevoked :tsubasa-flight-fare-ontology/lastUsedAt])
+    (:invariant "For any RoutePlan with searchStatus of completed, the linked OpenFlightsSnapshot must have isCurrent set to true and fetchedAt must be more")
+    (:meaning "Ensures that route validation always uses the most current OpenFlights reference data, preventing stale airport or airline codes from corrup"))
+
+  (class :tsubasa-flight-fare-ontology/OpenFlightsSnapshot
+    (:extends [:kotoba/Resource])
+    (:implements [:tsubasa-flight-fare-ontology/DomainGovernedArtifact])
+    (:primary-key :tsubasa-flight-fare-ontology/entityId)
+    (:required [:tsubasa-flight-fare-ontology/entityId :tsubasa-flight-fare-ontology/sourceVersion :tsubasa-flight-fare-ontology/airportCount :tsubasa-flight-fare-ontology/airlineCount :tsubasa-flight-fare-ontology/isCurrent :tsubasa-flight-fare-ontology/fetchedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A cached snapshot of OpenFlights airport and airline reference data used for route validation and enrichment."))
+
+  (relation :tsubasa-flight-fare-ontology/routePlanHasFareRecords
+    (:from :tsubasa-flight-fare-ontology/RoutePlan)
+    (:to :tsubasa-flight-fare-ontology/FareRecord)
+    (:foreign-key :tsubasa-flight-fare-ontology/entityId))
+
+  (relation :tsubasa-flight-fare-ontology/fareRecordEnrichedBySocialSignal
+    (:from :tsubasa-flight-fare-ontology/SocialSignal)
+    (:to :tsubasa-flight-fare-ontology/FareRecord)
+    (:foreign-key :tsubasa-flight-fare-ontology/entityId))
+
+  (relation :tsubasa-flight-fare-ontology/routePlanAggregatedIntoDigest
+    (:from :tsubasa-flight-fare-ontology/RoutePlan)
+    (:to :tsubasa-flight-fare-ontology/FareDigest)
+    (:foreign-key :tsubasa-flight-fare-ontology/entityId))
+
+  (relation :tsubasa-flight-fare-ontology/identityRecordAuthorizesRoutePlan
+    (:from :tsubasa-flight-fare-ontology/IdentityRecord)
+    (:to :tsubasa-flight-fare-ontology/RoutePlan)
+    (:foreign-key :tsubasa-flight-fare-ontology/entityId))
+
+  (relation :tsubasa-flight-fare-ontology/openFlightsSnapshotValidatesRoutePlan
+    (:from :tsubasa-flight-fare-ontology/OpenFlightsSnapshot)
+    (:to :tsubasa-flight-fare-ontology/RoutePlan)
+    (:foreign-key :tsubasa-flight-fare-ontology/entityId))
+
+  (action :tsubasa-flight-fare-ontology/search-and-rank-fares
+    (:target :tsubasa-flight-fare-ontology/RoutePlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a fare search for the given origin-destination-date, retrieves options from the search provider, and ranks them by true total cost, greenest, and fastest."))
+
+  (action :tsubasa-flight-fare-ontology/ingest-social-signal
+    (:target :tsubasa-flight-fare-ontology/SocialSignal)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Ingests a social media post into the ontology, classifies relevance, and computes sentiment score for potential fare enrichment."))
+
+  (action :tsubasa-flight-fare-ontology/generate-fare-digest
+    (:target :tsubasa-flight-fare-ontology/FareDigest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Aggregates all completed route plans within a time window into a digest, computing averages, anomalies, and trend summaries."))
+
+  (action :tsubasa-flight-fare-ontology/rotate-identity-token
+    (:target :tsubasa-flight-fare-ontology/IdentityRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new anonymous identity token and revokes the previous one, maintaining session continuity without persistent tracking."))
+
+  (action :tsubasa-flight-fare-ontology/refresh-openflights-snapshot
+    (:target :tsubasa-flight-fare-ontology/OpenFlightsSnapshot)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Fetches the latest OpenFlights airport and airline reference data, validates integrity, and marks the new snapshot as current."))
+
+  (action :tsubasa-flight-fare-ontology/strip-affiliate-params
+    (:target :tsubasa-flight-fare-ontology/FareRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Removes all affiliate and tracking parameters from the booking URL, ensuring the link points directly to the airline's own booking page."))
+
+)
