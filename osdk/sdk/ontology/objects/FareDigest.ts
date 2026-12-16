@@ -17,49 +17,46 @@ import type {
 
 export namespace FareDigest {
   export type PropertyKeys =
-    | 'anomalyCount'
-    | 'averageTrueTotalCost'
+    | 'averageCo2Kg'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'digestDate'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'generatedAt'
     | 'governanceStatus'
-    | 'lowestFareFound'
-    | 'totalRoutesScanned'
+    | 'maxTrueTotalCostUsd'
+    | 'minTrueTotalCostUsd'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routePlanId'
+    | 'summaryText'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly fareDigest: $SingleLinkAccessor<RoutePlan>;
+    readonly routePlan: $SingleLinkAccessor<RoutePlan>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AnomalyCount'
+     *   display name: 'AverageCo2Kg'
      */
-    readonly anomalyCount: $PropType['integer'] | undefined;
+    readonly averageCo2Kg: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'AverageTrueTotalCost'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly averageTrueTotalCost: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DigestDate'
-     */
-    readonly digestDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -93,15 +90,39 @@ export namespace FareDigest {
     /**
      *   property status: active
      *
-     *   display name: 'LowestFareFound'
+     *   display name: 'MaxTrueTotalCostUsd'
      */
-    readonly lowestFareFound: $PropType['double'] | undefined;
+    readonly maxTrueTotalCostUsd: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalRoutesScanned'
+     *   display name: 'MinTrueTotalCostUsd'
      */
-    readonly totalRoutesScanned: $PropType['integer'] | undefined;
+    readonly minTrueTotalCostUsd: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RoutePlanId'
+     */
+    readonly routePlanId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SummaryText'
+     */
+    readonly summaryText: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface FareDigest extends $ObjectTypeDefinition {
     strictProps: FareDigest.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FareDigest';
-    description: 'A periodic digest summarizing fare trends and anomalies across multiple route plans for a given time window.';
+    description: 'A summarized digest of fare options for a route plan, produced by the digest method for downstream reporting and agent consumption.';
     displayName: 'Fare Digest';
     icon: {
       type: 'blueprint';
@@ -153,13 +174,13 @@ export interface FareDigest extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      fareDigest: $ObjectMetadata.Link<RoutePlan, false>;
+      routePlan: $ObjectMetadata.Link<RoutePlan, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,27 +189,21 @@ export interface FareDigest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AnomalyCount'
+       *   display name: 'AverageCo2Kg'
        */
-      anomalyCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      averageCo2Kg: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'AverageTrueTotalCost'
+       *   display name: 'CanonicalTargetId'
        */
-      averageTrueTotalCost: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DigestDate'
-       */
-      digestDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,15 +237,39 @@ export interface FareDigest extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LowestFareFound'
+       *   display name: 'MaxTrueTotalCostUsd'
        */
-      lowestFareFound: $PropertyDef<'double', 'nullable', 'single'>;
+      maxTrueTotalCostUsd: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalRoutesScanned'
+       *   display name: 'MinTrueTotalCostUsd'
        */
-      totalRoutesScanned: $PropertyDef<'integer', 'nullable', 'single'>;
+      minTrueTotalCostUsd: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RoutePlanId'
+       */
+      routePlanId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SummaryText'
+       */
+      summaryText: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

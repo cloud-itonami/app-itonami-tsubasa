@@ -2,7 +2,7 @@
   "actionTypes": {
     "generate-fare-digest": {
       "apiName": "generate-fare-digest",
-      "description": "Aggregates all completed route plans within a time window into a digest, computing averages, anomalies, and trend summaries.",
+      "description": "Produces a summarized digest of all fare options within a route plan, including average CO₂ and cost range.",
       "displayName": "Generate Fare Digest",
       "operations": [
         {
@@ -11,22 +11,22 @@
         }
       ],
       "parameters": {
-        "anomalyCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "AnomalyCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "averageTrueTotalCost": {
+        "averageCo2Kg": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "AverageTrueTotalCost",
+          "displayName": "AverageCo2Kg",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -35,15 +35,6 @@
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "digestDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DigestDate",
           "required": true,
           "typeClasses": []
         },
@@ -136,21 +127,57 @@
             }
           }
         },
-        "lowestFareFound": {
+        "maxTrueTotalCostUsd": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "LowestFareFound",
+          "displayName": "MaxTrueTotalCostUsd",
           "required": false,
           "typeClasses": []
         },
-        "totalRoutesScanned": {
+        "minTrueTotalCostUsd": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "TotalRoutesScanned",
+          "displayName": "MinTrueTotalCostUsd",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "routePlanId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RoutePlanId",
+          "required": true,
+          "typeClasses": []
+        },
+        "summaryText": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SummaryText",
           "required": true,
           "typeClasses": []
         },
@@ -178,7 +205,7 @@
     },
     "ingest-social-signal": {
       "apiName": "ingest-social-signal",
-      "description": "Ingests a social media post into the ontology, classifies relevance, and computes sentiment score for potential fare enrichment.",
+      "description": "Ingests a social media signal, extracts route hints, and computes an initial engagement score.",
       "displayName": "Ingest Social Signal",
       "operations": [
         {
@@ -187,12 +214,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "detectedRouteHint": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DetectedRouteHint",
           "required": true,
           "typeClasses": []
         },
@@ -205,12 +250,12 @@
           "required": true,
           "typeClasses": []
         },
-        "engagementCount": {
+        "engagementScore": {
           "dataType": {
-            "type": "integer"
+            "type": "double"
           },
           "description": "",
-          "displayName": "EngagementCount",
+          "displayName": "EngagementScore",
           "required": false,
           "typeClasses": []
         },
@@ -294,12 +339,12 @@
           "required": false,
           "typeClasses": []
         },
-        "isRelevant": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsRelevant",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -312,22 +357,31 @@
           "required": true,
           "typeClasses": []
         },
-        "postContent": {
+        "postText": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PostContent",
+          "displayName": "PostText",
           "required": true,
           "typeClasses": []
         },
-        "sentimentScore": {
+        "processed": {
           "dataType": {
-            "type": "double"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "SentimentScore",
-          "required": true,
+          "displayName": "Processed",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -354,7 +408,7 @@
     },
     "refresh-openflights-snapshot": {
       "apiName": "refresh-openflights-snapshot",
-      "description": "Fetches the latest OpenFlights airport and airline reference data, validates integrity, and marks the new snapshot as current.",
+      "description": "Pulls the latest OpenFlights airport and route data and creates a new timestamped snapshot.",
       "displayName": "Refresh OpenFlights Snapshot",
       "operations": [
         {
@@ -363,15 +417,6 @@
         }
       ],
       "parameters": {
-        "airlineCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "AirlineCount",
-          "required": true,
-          "typeClasses": []
-        },
         "airportCount": {
           "dataType": {
             "type": "integer"
@@ -379,6 +424,15 @@
           "description": "",
           "displayName": "AirportCount",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -435,15 +489,6 @@
             }
           }
         },
-        "fetchedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "FetchedAt",
-          "required": false,
-          "typeClasses": []
-        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -479,22 +524,58 @@
             }
           }
         },
-        "isCurrent": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsCurrent",
-          "required": false,
-          "typeClasses": []
-        },
-        "sourceVersion": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SourceVersion",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "refreshedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RefreshedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "routeCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "RouteCount",
           "required": true,
+          "typeClasses": []
+        },
+        "snapshotDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SnapshotDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "sourceUrl": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SourceUrl",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -521,7 +602,7 @@
     },
     "rotate-identity-token": {
       "apiName": "rotate-identity-token",
-      "description": "Creates a new anonymous identity token and revokes the previous one, maintaining session continuity without persistent tracking.",
+      "description": "Issues a new identity token, invalidates the previous one, and enforces the egress-permitted posture check.",
       "displayName": "Rotate Identity Token",
       "operations": [
         {
@@ -530,13 +611,13 @@
         }
       ],
       "parameters": {
-        "anonymousId": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AnonymousId",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -593,6 +674,15 @@
             }
           }
         },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
+          "required": true,
+          "typeClasses": []
+        },
         "governanceStatus": {
           "dataType": {
             "type": "string"
@@ -628,30 +718,48 @@
             }
           }
         },
-        "isRevoked": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsRevoked",
-          "required": true,
-          "typeClasses": []
-        },
-        "lastUsedAt": {
+        "issuedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastUsedAt",
+          "displayName": "IssuedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
-        "sessionDurationMinutes": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SessionDurationMinutes",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "rotated": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Rotated",
+          "required": false,
+          "typeClasses": []
+        },
+        "tokenHash": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TokenHash",
           "required": true,
           "typeClasses": []
         },
@@ -679,7 +787,7 @@
     },
     "search-and-rank-fares": {
       "apiName": "search-and-rank-fares",
-      "description": "Initiates a fare search for the given origin-destination-date, retrieves options from the search provider, and ranks them by true total cost, greenest, and fastest.",
+      "description": "Executes a fare search for an origin–destination–date query, ranks results by true total cost, and flags the cheapest, greenest, and fastest options.",
       "displayName": "Search and Rank Fares",
       "operations": [
         {
@@ -688,21 +796,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "cheapestOptionId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CheapestOptionId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "departureDate": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DepartureDate",
           "required": true,
           "typeClasses": []
         },
@@ -795,6 +912,15 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "originCode": {
           "dataType": {
             "type": "string"
@@ -804,30 +930,39 @@
           "required": true,
           "typeClasses": []
         },
-        "passengerCount": {
+        "rankAlgorithm": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RankAlgorithm",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "searchDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SearchDate",
+          "required": true,
+          "typeClasses": []
+        },
+        "totalOptionsFound": {
           "dataType": {
             "type": "integer"
           },
           "description": "",
-          "displayName": "PassengerCount",
-          "required": false,
-          "typeClasses": []
-        },
-        "searchStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SearchStatus",
-          "required": false,
-          "typeClasses": []
-        },
-        "tripType": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "TripType",
+          "displayName": "TotalOptionsFound",
           "required": false,
           "typeClasses": []
         },
@@ -855,7 +990,7 @@
     },
     "strip-affiliate-params": {
       "apiName": "strip-affiliate-params",
-      "description": "Removes all affiliate and tracking parameters from the booking URL, ensuring the link points directly to the airline's own booking page.",
+      "description": "Removes affiliate and tracking query parameters from the onward booking link, enforcing the Skyscanner inversion commitment.",
       "displayName": "Strip Affiliate Parameters",
       "operations": [
         {
@@ -870,33 +1005,33 @@
           },
           "description": "",
           "displayName": "AirlineCode",
+          "required": true,
+          "typeClasses": []
+        },
+        "baseFareUsd": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BaseFareUsd",
           "required": false,
           "typeClasses": []
         },
-        "bookingUrl": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BookingUrl",
+          "displayName": "CanonicalTargetId",
           "required": false,
           "typeClasses": []
         },
-        "checkedBagFee": {
+        "checkedBagFeeUsd": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "CheckedBagFee",
-          "required": true,
-          "typeClasses": []
-        },
-        "co2EmissionsKg": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "Co2EmissionsKg",
+          "displayName": "CheckedBagFeeUsd",
           "required": false,
           "typeClasses": []
         },
@@ -906,6 +1041,24 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "departureDate": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "DepartureDate",
+          "required": false,
+          "typeClasses": []
+        },
+        "destinationCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "DestinationCode",
           "required": true,
           "typeClasses": []
         },
@@ -989,22 +1142,31 @@
             }
           }
         },
-        "headlineFare": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "HeadlineFare",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "originCode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OriginCode",
           "required": true,
           "typeClasses": []
         },
-        "trueTotalCost": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TrueTotalCost",
-          "required": true,
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -1032,117 +1194,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-tsubasa under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "FareDigest": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1151,11 +1305,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "fareDigest",
+          "apiName": "routePlan",
           "cardinality": "ONE",
-          "displayName": "fareDigest",
+          "displayName": "routePlan",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RoutePlan.route-plan-aggregated-into-digest.FareDigest",
+          "linkTypeRid": "ri.RoutePlan.route-plan-has-fare-digest.FareDigest",
           "objectTypeApiName": "RoutePlan",
           "status": "ACTIVE"
         }
@@ -1164,7 +1318,7 @@
         "aliases": [],
         "apiName": "FareDigest",
         "datasources": [],
-        "description": "A periodic digest summarizing fare trends and anomalies across multiple route plans for a given time window.",
+        "description": "A summarized digest of fare options for a route plan, produced by the digest method for downstream reporting and agent consumption.",
         "displayName": "Fare Digest",
         "icon": {
           "color": "#2D72D2",
@@ -1174,24 +1328,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "anomalyCount": {
+          "averageCo2Kg": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "AnomalyCount",
-            "rid": "ri.FareDigest.anomalyCount",
+            "displayName": "AverageCo2Kg",
+            "rid": "ri.FareDigest.averageCo2Kg",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "averageTrueTotalCost": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AverageTrueTotalCost",
-            "rid": "ri.FareDigest.averageTrueTotalCost",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FareDigest.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1204,18 +1358,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.FareDigest.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "digestDate": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DigestDate",
-            "rid": "ri.FareDigest.digestDate",
             "status": {
               "type": "active"
             },
@@ -1282,24 +1424,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lowestFareFound": {
+          "maxTrueTotalCostUsd": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "LowestFareFound",
-            "rid": "ri.FareDigest.lowestFareFound",
+            "displayName": "MaxTrueTotalCostUsd",
+            "rid": "ri.FareDigest.maxTrueTotalCostUsd",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalRoutesScanned": {
+          "minTrueTotalCostUsd": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "TotalRoutesScanned",
-            "rid": "ri.FareDigest.totalRoutesScanned",
+            "displayName": "MinTrueTotalCostUsd",
+            "rid": "ri.FareDigest.minTrueTotalCostUsd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FareDigest.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FareDigest.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routePlanId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RoutePlanId",
+            "rid": "ri.FareDigest.routePlanId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "summaryText": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SummaryText",
+            "rid": "ri.FareDigest.summaryText",
             "status": {
               "type": "active"
             },
@@ -1340,7 +1530,7 @@
     "FareRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1353,17 +1543,26 @@
           "cardinality": "ONE",
           "displayName": "routePlan",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.RoutePlan.route-plan-has-fare-records.FareRecord",
+          "linkTypeRid": "ri.RoutePlan.route-plan-contains-fare-record.FareRecord",
           "objectTypeApiName": "RoutePlan",
           "status": "ACTIVE"
         },
         {
-          "apiName": "socialSignal",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "socialSignal",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.SocialSignal.fare-record-enriched-by-social-signal.FareRecord",
-          "objectTypeApiName": "SocialSignal",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.tsubasa-fare-discovery-to-repository-anchor.FareRecord",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.tsubasa-fare-discovery-to-canonical-parent.FareRecord",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1371,7 +1570,7 @@
         "aliases": [],
         "apiName": "FareRecord",
         "datasources": [],
-        "description": "A single fare option returned by the tsubasa meta-search, ranked by true total cost (fare + checked-bag fee) rather than headline price.",
+        "description": "A single fare option discovered by tsubasa search, enriched with true total cost (fare + checked-bag fee) and CO₂ estimate.",
         "displayName": "Fare Record",
         "icon": {
           "color": "#2D72D2",
@@ -1393,36 +1592,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "bookingUrl": {
+          "baseFareUsd": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BaseFareUsd",
+            "rid": "ri.FareRecord.baseFareUsd",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BookingUrl",
-            "rid": "ri.FareRecord.bookingUrl",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FareRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "checkedBagFee": {
+          "checkedBagFeeUsd": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "CheckedBagFee",
-            "rid": "ri.FareRecord.checkedBagFee",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "co2EmissionsKg": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "Co2EmissionsKg",
-            "rid": "ri.FareRecord.co2EmissionsKg",
+            "displayName": "CheckedBagFeeUsd",
+            "rid": "ri.FareRecord.checkedBagFeeUsd",
             "status": {
               "type": "active"
             },
@@ -1435,6 +1634,30 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.FareRecord.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "departureDate": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "DepartureDate",
+            "rid": "ri.FareRecord.departureDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "destinationCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DestinationCode",
+            "rid": "ri.FareRecord.destinationCode",
             "status": {
               "type": "active"
             },
@@ -1489,24 +1712,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "headlineFare": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "HeadlineFare",
-            "rid": "ri.FareRecord.headlineFare",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FareRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "trueTotalCost": {
+          "originCode": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "TrueTotalCost",
-            "rid": "ri.FareRecord.trueTotalCost",
+            "displayName": "OriginCode",
+            "rid": "ri.FareRecord.originCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FareRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1547,7 +1782,7 @@
     "IdentityRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1568,7 +1803,7 @@
         "aliases": [],
         "apiName": "IdentityRecord",
         "datasources": [],
-        "description": "A privacy-preserving identity token used by tsubasa to maintain session continuity without tracking searchers.",
+        "description": "A privacy-preserving identity token record used for session-scoped search without persistent user tracking.",
         "displayName": "Identity Record",
         "icon": {
           "color": "#2D72D2",
@@ -1578,12 +1813,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "anonymousId": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AnonymousId",
-            "rid": "ri.IdentityRecord.anonymousId",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IdentityRecord.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1638,6 +1873,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.IdentityRecord.expiresAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1650,36 +1897,60 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRevoked": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsRevoked",
-            "rid": "ri.IdentityRecord.isRevoked",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "lastUsedAt": {
+          "issuedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastUsedAt",
-            "rid": "ri.IdentityRecord.lastUsedAt",
+            "displayName": "IssuedAt",
+            "rid": "ri.IdentityRecord.issuedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sessionDurationMinutes": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SessionDurationMinutes",
-            "rid": "ri.IdentityRecord.sessionDurationMinutes",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IdentityRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IdentityRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "rotated": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "Rotated",
+            "rid": "ri.IdentityRecord.rotated",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "tokenHash": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TokenHash",
+            "rid": "ri.IdentityRecord.tokenHash",
             "status": {
               "type": "active"
             },
@@ -1720,7 +1991,7 @@
     "OpenFlightsSnapshot": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1729,10 +2000,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "validatedRoutePlans",
+          "apiName": "enrichedRoutePlans",
           "cardinality": "MANY",
-          "displayName": "validatedRoutePlans",
-          "linkTypeRid": "ri.OpenFlightsSnapshot.open-flights-snapshot-validates-route-plan.RoutePlan",
+          "displayName": "enrichedRoutePlans",
+          "linkTypeRid": "ri.OpenFlightsSnapshot.open-flights-snapshot-enriches-route-plan.RoutePlan",
           "objectTypeApiName": "RoutePlan",
           "status": "ACTIVE"
         }
@@ -1741,7 +2012,7 @@
         "aliases": [],
         "apiName": "OpenFlightsSnapshot",
         "datasources": [],
-        "description": "A cached snapshot of OpenFlights airport and airline reference data used for route validation and enrichment.",
+        "description": "A point-in-time snapshot of OpenFlights route and airport data used to enrich fare search with route topology.",
         "displayName": "OpenFlights Snapshot",
         "icon": {
           "color": "#2D72D2",
@@ -1751,24 +2022,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "airlineCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "AirlineCount",
-            "rid": "ri.OpenFlightsSnapshot.airlineCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "airportCount": {
             "dataType": {
               "type": "integer"
             },
             "displayName": "AirportCount",
             "rid": "ri.OpenFlightsSnapshot.airportCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.OpenFlightsSnapshot.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1823,18 +2094,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "fetchedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "FetchedAt",
-            "rid": "ri.OpenFlightsSnapshot.fetchedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1847,24 +2106,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isCurrent": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsCurrent",
-            "rid": "ri.OpenFlightsSnapshot.isCurrent",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.OpenFlightsSnapshot.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sourceVersion": {
+          "refreshedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RefreshedAt",
+            "rid": "ri.OpenFlightsSnapshot.refreshedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SourceVersion",
-            "rid": "ri.OpenFlightsSnapshot.sourceVersion",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.OpenFlightsSnapshot.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routeCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "RouteCount",
+            "rid": "ri.OpenFlightsSnapshot.routeCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "snapshotDate": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SnapshotDate",
+            "rid": "ri.OpenFlightsSnapshot.snapshotDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceUrl": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceUrl",
+            "rid": "ri.OpenFlightsSnapshot.sourceUrl",
             "status": {
               "type": "active"
             },
@@ -1905,7 +2212,7 @@
     "RoutePlan": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1917,16 +2224,25 @@
           "apiName": "fareRecords",
           "cardinality": "MANY",
           "displayName": "fareRecords",
-          "linkTypeRid": "ri.RoutePlan.route-plan-has-fare-records.FareRecord",
+          "linkTypeRid": "ri.RoutePlan.route-plan-contains-fare-record.FareRecord",
           "objectTypeApiName": "FareRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "aggregatedRoutePlans",
+          "apiName": "fareDigests",
           "cardinality": "MANY",
-          "displayName": "aggregatedRoutePlans",
-          "linkTypeRid": "ri.RoutePlan.route-plan-aggregated-into-digest.FareDigest",
+          "displayName": "fareDigests",
+          "linkTypeRid": "ri.RoutePlan.route-plan-has-fare-digest.FareDigest",
           "objectTypeApiName": "FareDigest",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "socialSignal",
+          "cardinality": "ONE",
+          "displayName": "socialSignal",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SocialSignal.social-signal-hints-route-plan.RoutePlan",
+          "objectTypeApiName": "SocialSignal",
           "status": "ACTIVE"
         },
         {
@@ -1943,7 +2259,7 @@
           "cardinality": "ONE",
           "displayName": "openFlightsSnapshot",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.OpenFlightsSnapshot.open-flights-snapshot-validates-route-plan.RoutePlan",
+          "linkTypeRid": "ri.OpenFlightsSnapshot.open-flights-snapshot-enriches-route-plan.RoutePlan",
           "objectTypeApiName": "OpenFlightsSnapshot",
           "status": "ACTIVE"
         }
@@ -1952,7 +2268,7 @@
         "aliases": [],
         "apiName": "RoutePlan",
         "datasources": [],
-        "description": "An origin-destination-date search plan that produces ranked fare options; tsubasa plans routes but never transacts bookings.",
+        "description": "An origin–destination–date search envelope that groups ranked fare options and carries the compare summary (cheapest, greenest, fastest).",
         "displayName": "Route Plan",
         "icon": {
           "color": "#2D72D2",
@@ -1962,24 +2278,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.RoutePlan.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RoutePlan.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "departureDate": {
+          "cheapestOptionId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CheapestOptionId",
+            "rid": "ri.RoutePlan.cheapestOptionId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DepartureDate",
-            "rid": "ri.RoutePlan.departureDate",
+            "displayName": "CreatedAt",
+            "rid": "ri.RoutePlan.createdAt",
             "status": {
               "type": "active"
             },
@@ -2046,6 +2374,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RoutePlan.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "originCode": {
             "dataType": {
               "type": "string"
@@ -2058,36 +2398,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "passengerCount": {
+          "rankAlgorithm": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RankAlgorithm",
+            "rid": "ri.RoutePlan.rankAlgorithm",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RoutePlan.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "searchDate": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SearchDate",
+            "rid": "ri.RoutePlan.searchDate",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalOptionsFound": {
             "dataType": {
               "type": "integer"
             },
-            "displayName": "PassengerCount",
-            "rid": "ri.RoutePlan.passengerCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "searchStatus": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "SearchStatus",
-            "rid": "ri.RoutePlan.searchStatus",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "tripType": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "TripType",
-            "rid": "ri.RoutePlan.tripType",
+            "displayName": "TotalOptionsFound",
+            "rid": "ri.RoutePlan.totalOptionsFound",
             "status": {
               "type": "active"
             },
@@ -2128,7 +2480,7 @@
     "SocialSignal": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2137,11 +2489,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "enrichedFareRecords",
+          "apiName": "hintedRoutePlans",
           "cardinality": "MANY",
-          "displayName": "enrichedFareRecords",
-          "linkTypeRid": "ri.SocialSignal.fare-record-enriched-by-social-signal.FareRecord",
-          "objectTypeApiName": "FareRecord",
+          "displayName": "hintedRoutePlans",
+          "linkTypeRid": "ri.SocialSignal.social-signal-hints-route-plan.RoutePlan",
+          "objectTypeApiName": "RoutePlan",
           "status": "ACTIVE"
         }
       ],
@@ -2149,7 +2501,7 @@
         "aliases": [],
         "apiName": "SocialSignal",
         "datasources": [],
-        "description": "An ingested social media post or signal used to enrich fare context, such as route popularity or airline reputation.",
+        "description": "An ingested social media signal (post, mention, or trend) that may influence fare demand or route popularity.",
         "displayName": "Social Signal",
         "icon": {
           "color": "#2D72D2",
@@ -2159,12 +2511,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SocialSignal.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.SocialSignal.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "detectedRouteHint": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "DetectedRouteHint",
+            "rid": "ri.SocialSignal.detectedRouteHint",
             "status": {
               "type": "active"
             },
@@ -2183,12 +2559,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "engagementCount": {
+          "engagementScore": {
             "dataType": {
-              "type": "integer"
+              "type": "double"
             },
-            "displayName": "EngagementCount",
-            "rid": "ri.SocialSignal.engagementCount",
+            "displayName": "EngagementScore",
+            "rid": "ri.SocialSignal.engagementScore",
             "status": {
               "type": "active"
             },
@@ -2243,12 +2619,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRelevant": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsRelevant",
-            "rid": "ri.SocialSignal.isRelevant",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SocialSignal.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2267,24 +2643,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "postContent": {
+          "postText": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PostContent",
-            "rid": "ri.SocialSignal.postContent",
+            "displayName": "PostText",
+            "rid": "ri.SocialSignal.postText",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "sentimentScore": {
+          "processed": {
             "dataType": {
-              "type": "double"
+              "type": "boolean"
             },
-            "displayName": "SentimentScore",
-            "rid": "ri.SocialSignal.sentimentScore",
+            "displayName": "Processed",
+            "rid": "ri.SocialSignal.processed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SocialSignal.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2321,54 +2709,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "tsubasaFareDiscoveryGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "tsubasaFareDiscoveryGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.tsubasa-fare-discovery-to-repository-anchor.FareRecord",
+          "objectTypeApiName": "FareRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "tsubasaFareDiscoveryDomainItems",
+          "cardinality": "MANY",
+          "displayName": "tsubasaFareDiscoveryDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.tsubasa-fare-discovery-to-canonical-parent.FareRecord",
+          "objectTypeApiName": "FareRecord",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiTsubasa",
-    "description": "Ontology for the tsubasa flight-route and fare discovery commons, modelling fare search, route planning, CO₂ ranking, and social signal ingestion without any booking or tracking.",
-    "displayName": "Tsubasa Flight Fare Ontology",
+    "description": "Governed ontology for the tsubasa flight-route and fare meta-search commons, covering fare records, route plans, social signals, identity tokens, and OpenFlights snapshots with affiliate-strip and CO₂",
+    "displayName": "Tsubasa Flight Fare Discovery Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-tsubasa-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

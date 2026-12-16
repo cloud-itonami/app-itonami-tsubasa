@@ -14,7 +14,9 @@ export * as $Interfaces from './ontology/interfaces.js';
 export {
   FareDigest,
   FareRecord,
+  RepositoryAnchor,
   IdentityRecord,
+  SekaiShushuDomain,
   OpenFlightsSnapshot,
   RoutePlan,
   SocialSignal,

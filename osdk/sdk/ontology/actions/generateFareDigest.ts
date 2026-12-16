@@ -11,26 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace generateFareDigest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    anomalyCount: {
-      displayName: 'AnomalyCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    averageTrueTotalCost: {
-      displayName: 'AverageTrueTotalCost';
+    averageCo2Kg: {
+      displayName: 'AverageCo2Kg';
       multiplicity: false;
       nullable: false;
       type: 'double';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    digestDate: {
-      displayName: 'DigestDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -65,17 +59,41 @@ export namespace generateFareDigest {
       nullable: false;
       type: 'string';
     };
-    lowestFareFound: {
-      displayName: 'LowestFareFound';
+    maxTrueTotalCostUsd: {
+      displayName: 'MaxTrueTotalCostUsd';
       multiplicity: false;
       nullable: true;
       type: 'double';
     };
-    totalRoutesScanned: {
-      displayName: 'TotalRoutesScanned';
+    minTrueTotalCostUsd: {
+      displayName: 'MinTrueTotalCostUsd';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    routePlanId: {
+      displayName: 'RoutePlanId';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    summaryText: {
+      displayName: 'SummaryText';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,16 +110,14 @@ export namespace generateFareDigest {
   };
 
   /**
-   * Aggregates all completed route plans within a time window into a digest, computing averages, anomalies, and trend summaries.
+   * Produces a summarized digest of all fare options within a route plan, including average CO₂ and cost range.
    */
   export interface Params {
-    readonly anomalyCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly averageCo2Kg: ActionParam.PrimitiveType<'double'>;
 
-    readonly averageTrueTotalCost: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly digestDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -113,9 +129,17 @@ export namespace generateFareDigest {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lowestFareFound?: ActionParam.PrimitiveType<'double'> | null;
+    readonly maxTrueTotalCostUsd?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly totalRoutesScanned: ActionParam.PrimitiveType<'integer'>;
+    readonly minTrueTotalCostUsd?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly routePlanId: ActionParam.PrimitiveType<'string'>;
+
+    readonly summaryText: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace generateFareDigest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Aggregates all completed route plans within a time window into a digest, computing averages, anomalies, and trend summaries.
+     * Produces a summarized digest of all fare options within a route plan, including average CO₂ and cost range.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateFareDigest.Params,
@@ -140,30 +164,33 @@ export namespace generateFareDigest {
 }
 
 /**
- * Aggregates all completed route plans within a time window into a digest, computing averages, anomalies, and trend summaries.
+ * Produces a summarized digest of all fare options within a route plan, including average CO₂ and cost range.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [anomalyCount]
- * @param {ActionParam.PrimitiveType<"double">} averageTrueTotalCost
+ * @param {ActionParam.PrimitiveType<"double">} averageCo2Kg
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} digestDate
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"timestamp">} [generatedAt]
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} [lowestFareFound]
- * @param {ActionParam.PrimitiveType<"integer">} totalRoutesScanned
+ * @param {ActionParam.PrimitiveType<"double">} [maxTrueTotalCostUsd]
+ * @param {ActionParam.PrimitiveType<"double">} [minTrueTotalCostUsd]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} routePlanId
+ * @param {ActionParam.PrimitiveType<"string">} summaryText
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateFareDigest extends ActionDefinition<generateFareDigest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateFareDigest';
-    description: 'Aggregates all completed route plans within a time window into a digest, computing averages, anomalies, and trend summaries.';
+    description: 'Produces a summarized digest of all fare options within a route plan, including average CO₂ and cost range.';
     displayName: 'Generate Fare Digest';
     modifiedEntities: {
       FareDigest: {

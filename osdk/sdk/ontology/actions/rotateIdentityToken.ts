@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rotateIdentityToken {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    anonymousId: {
-      displayName: 'AnonymousId';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -41,29 +41,47 @@ export namespace rotateIdentityToken {
       nullable: false;
       type: 'string';
     };
+    expiresAt: {
+      displayName: 'ExpiresAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    isRevoked: {
-      displayName: 'IsRevoked';
+    issuedAt: {
+      displayName: 'IssuedAt';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
-    };
-    lastUsedAt: {
-      displayName: 'LastUsedAt';
-      multiplicity: false;
-      nullable: true;
       type: 'timestamp';
     };
-    sessionDurationMinutes: {
-      displayName: 'SessionDurationMinutes';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rotated: {
+      displayName: 'Rotated';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    tokenHash: {
+      displayName: 'TokenHash';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +98,10 @@ export namespace rotateIdentityToken {
   };
 
   /**
-   * Creates a new anonymous identity token and revokes the previous one, maintaining session continuity without persistent tracking.
+   * Issues a new identity token, invalidates the previous one, and enforces the egress-permitted posture check.
    */
   export interface Params {
-    readonly anonymousId: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -93,13 +111,19 @@ export namespace rotateIdentityToken {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly expiresAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isRevoked: ActionParam.PrimitiveType<'boolean'>;
+    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly lastUsedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly sessionDurationMinutes: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rotated?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly tokenHash: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace rotateIdentityToken {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new anonymous identity token and revokes the previous one, maintaining session continuity without persistent tracking.
+     * Issues a new identity token, invalidates the previous one, and enforces the egress-permitted posture check.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rotateIdentityToken.Params,
@@ -124,28 +148,31 @@ export namespace rotateIdentityToken {
 }
 
 /**
- * Creates a new anonymous identity token and revokes the previous one, maintaining session continuity without persistent tracking.
+ * Issues a new identity token, invalidates the previous one, and enforces the egress-permitted posture check.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} anonymousId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiresAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isRevoked
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastUsedAt]
- * @param {ActionParam.PrimitiveType<"integer">} sessionDurationMinutes
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [rotated]
+ * @param {ActionParam.PrimitiveType<"string">} tokenHash
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface rotateIdentityToken extends ActionDefinition<rotateIdentityToken.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rotateIdentityToken';
-    description: 'Creates a new anonymous identity token and revokes the previous one, maintaining session continuity without persistent tracking.';
+    description: 'Issues a new identity token, invalidates the previous one, and enforces the egress-permitted posture check.';
     displayName: 'Rotate Identity Token';
     modifiedEntities: {
       IdentityRecord: {

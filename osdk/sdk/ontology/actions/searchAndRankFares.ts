@@ -11,14 +11,20 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace searchAndRankFares {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    cheapestOptionId: {
+      displayName: 'CheapestOptionId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    departureDate: {
-      displayName: 'DepartureDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -53,29 +59,41 @@ export namespace searchAndRankFares {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     originCode: {
       displayName: 'OriginCode';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    passengerCount: {
-      displayName: 'PassengerCount';
+    rankAlgorithm: {
+      displayName: 'RankAlgorithm';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    searchDate: {
+      displayName: 'SearchDate';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
+    totalOptionsFound: {
+      displayName: 'TotalOptionsFound';
       multiplicity: false;
       nullable: true;
       type: 'integer';
-    };
-    searchStatus: {
-      displayName: 'SearchStatus';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    tripType: {
-      displayName: 'TripType';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,12 +110,14 @@ export namespace searchAndRankFares {
   };
 
   /**
-   * Initiates a fare search for the given origin-destination-date, retrieves options from the search provider, and ranks them by true total cost, greenest, and fastest.
+   * Executes a fare search for an origin–destination–date query, ranks results by true total cost, and flags the cheapest, greenest, and fastest options.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly departureDate: ActionParam.PrimitiveType<'timestamp'>;
+    readonly cheapestOptionId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly destinationCode: ActionParam.PrimitiveType<'string'>;
 
@@ -109,13 +129,17 @@ export namespace searchAndRankFares {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly originCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly passengerCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly rankAlgorithm?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly searchStatus?: ActionParam.PrimitiveType<'string'> | null;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly tripType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly searchDate: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly totalOptionsFound?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace searchAndRankFares {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a fare search for the given origin-destination-date, retrieves options from the search provider, and ranks them by true total cost, greenest, and fastest.
+     * Executes a fare search for an origin–destination–date query, ranks results by true total cost, and flags the cheapest, greenest, and fastest options.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: searchAndRankFares.Params,
@@ -140,30 +164,33 @@ export namespace searchAndRankFares {
 }
 
 /**
- * Initiates a fare search for the given origin-destination-date, retrieves options from the search provider, and ranks them by true total cost, greenest, and fastest.
+ * Executes a fare search for an origin–destination–date query, ranks results by true total cost, and flags the cheapest, greenest, and fastest options.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [cheapestOptionId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} departureDate
  * @param {ActionParam.PrimitiveType<"string">} destinationCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} originCode
- * @param {ActionParam.PrimitiveType<"integer">} [passengerCount]
- * @param {ActionParam.PrimitiveType<"string">} [searchStatus]
- * @param {ActionParam.PrimitiveType<"string">} [tripType]
+ * @param {ActionParam.PrimitiveType<"string">} [rankAlgorithm]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} searchDate
+ * @param {ActionParam.PrimitiveType<"integer">} [totalOptionsFound]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface searchAndRankFares extends ActionDefinition<searchAndRankFares.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'searchAndRankFares';
-    description: 'Initiates a fare search for the given origin-destination-date, retrieves options from the search provider, and ranks them by true total cost, greenest, and fastest.';
+    description: 'Executes a fare search for an origin–destination–date query, ranks results by true total cost, and flags the cheapest, greenest, and fastest options.';
     displayName: 'Search and Rank Fares';
     modifiedEntities: {
       RoutePlan: {

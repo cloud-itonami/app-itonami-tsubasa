@@ -3,6 +3,7 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { FareRecord } from './FareRecord.js';
 import type { FareDigest } from './FareDigest.js';
+import type { SocialSignal } from './SocialSignal.js';
 import type { IdentityRecord } from './IdentityRecord.js';
 import type { OpenFlightsSnapshot } from './OpenFlightsSnapshot.js';
 import type {
@@ -20,40 +21,50 @@ import type {
 
 export namespace RoutePlan {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'cheapestOptionId'
     | 'createdAt'
-    | 'departureDate'
     | 'destinationCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
     | 'originCode'
-    | 'passengerCount'
-    | 'searchStatus'
-    | 'tripType'
+    | 'rankAlgorithm'
+    | 'repositoryAnchorId'
+    | 'searchDate'
+    | 'totalOptionsFound'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly aggregatedRoutePlans: FareDigest.ObjectSet;
+    readonly fareDigests: FareDigest.ObjectSet;
     readonly fareRecords: FareRecord.ObjectSet;
     readonly identityRecord: $SingleLinkAccessor<IdentityRecord>;
     readonly openFlightsSnapshot: $SingleLinkAccessor<OpenFlightsSnapshot>;
+    readonly socialSignal: $SingleLinkAccessor<SocialSignal>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DepartureDate'
+     *   display name: 'CheapestOptionId'
      */
-    readonly departureDate: $PropType['timestamp'] | undefined;
+    readonly cheapestOptionId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreatedAt'
+     */
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -87,27 +98,39 @@ export namespace RoutePlan {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OriginCode'
      */
     readonly originCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PassengerCount'
+     *   display name: 'RankAlgorithm'
      */
-    readonly passengerCount: $PropType['integer'] | undefined;
+    readonly rankAlgorithm: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SearchStatus'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly searchStatus: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TripType'
+     *   display name: 'SearchDate'
      */
-    readonly tripType: $PropType['string'] | undefined;
+    readonly searchDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalOptionsFound'
+     */
+    readonly totalOptionsFound: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -150,7 +173,7 @@ export interface RoutePlan extends $ObjectTypeDefinition {
     strictProps: RoutePlan.StrictProps;
     requiredProps: 'entityId';
     apiName: 'RoutePlan';
-    description: 'An origin-destination-date search plan that produces ranked fare options; tsubasa plans routes but never transacts bookings.';
+    description: 'An origin–destination–date search envelope that groups ranked fare options and carries the compare summary (cheapest, greenest, fastest).';
     displayName: 'Route Plan';
     icon: {
       type: 'blueprint';
@@ -159,16 +182,17 @@ export interface RoutePlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      aggregatedRoutePlans: $ObjectMetadata.Link<FareDigest, true>;
+      fareDigests: $ObjectMetadata.Link<FareDigest, true>;
       fareRecords: $ObjectMetadata.Link<FareRecord, true>;
       identityRecord: $ObjectMetadata.Link<IdentityRecord, false>;
       openFlightsSnapshot: $ObjectMetadata.Link<OpenFlightsSnapshot, false>;
+      socialSignal: $ObjectMetadata.Link<SocialSignal, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,15 +201,21 @@ export interface RoutePlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DepartureDate'
+       *   display name: 'CheapestOptionId'
        */
-      departureDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      cheapestOptionId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreatedAt'
+       */
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,27 +249,39 @@ export interface RoutePlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OriginCode'
        */
       originCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PassengerCount'
+       *   display name: 'RankAlgorithm'
        */
-      passengerCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      rankAlgorithm: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SearchStatus'
+       *   display name: 'RepositoryAnchorId'
        */
-      searchStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TripType'
+       *   display name: 'SearchDate'
        */
-      tripType: $PropertyDef<'string', 'nullable', 'single'>;
+      searchDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalOptionsFound'
+       */
+      totalOptionsFound: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
