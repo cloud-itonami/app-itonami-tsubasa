@@ -17,36 +17,39 @@ import type {
 
 export namespace OpenFlightsSnapshot {
   export type PropertyKeys =
-    | 'airlineCount'
     | 'airportCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fetchedAt'
     | 'governanceStatus'
-    | 'isCurrent'
-    | 'sourceVersion'
+    | 'ontologyVerificationState'
+    | 'refreshedAt'
+    | 'repositoryAnchorId'
+    | 'routeCount'
+    | 'snapshotDate'
+    | 'sourceUrl'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly validatedRoutePlans: RoutePlan.ObjectSet;
+    readonly enrichedRoutePlans: RoutePlan.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AirlineCount'
-     */
-    readonly airlineCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'AirportCount'
      */
     readonly airportCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +77,45 @@ export namespace OpenFlightsSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'FetchedAt'
-     */
-    readonly fetchedAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsCurrent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isCurrent: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SourceVersion'
+     *   display name: 'RefreshedAt'
      */
-    readonly sourceVersion: $PropType['string'] | undefined;
+    readonly refreshedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RouteCount'
+     */
+    readonly routeCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotDate'
+     */
+    readonly snapshotDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceUrl'
+     */
+    readonly sourceUrl: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +158,7 @@ export interface OpenFlightsSnapshot extends $ObjectTypeDefinition {
     strictProps: OpenFlightsSnapshot.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OpenFlightsSnapshot';
-    description: 'A cached snapshot of OpenFlights airport and airline reference data used for route validation and enrichment.';
+    description: 'A point-in-time snapshot of OpenFlights route and airport data used to enrich fare search with route topology.';
     displayName: 'OpenFlights Snapshot';
     icon: {
       type: 'blueprint';
@@ -146,13 +167,13 @@ export interface OpenFlightsSnapshot extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      validatedRoutePlans: $ObjectMetadata.Link<RoutePlan, true>;
+      enrichedRoutePlans: $ObjectMetadata.Link<RoutePlan, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,15 +182,15 @@ export interface OpenFlightsSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AirlineCount'
-       */
-      airlineCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'AirportCount'
        */
       airportCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +218,45 @@ export interface OpenFlightsSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FetchedAt'
-       */
-      fetchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsCurrent'
+       *   display name: 'OntologyVerificationState'
        */
-      isCurrent: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SourceVersion'
+       *   display name: 'RefreshedAt'
        */
-      sourceVersion: $PropertyDef<'string', 'nullable', 'single'>;
+      refreshedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RouteCount'
+       */
+      routeCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotDate'
+       */
+      snapshotDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceUrl'
+       */
+      sourceUrl: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

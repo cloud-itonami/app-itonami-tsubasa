@@ -2,7 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { RoutePlan } from './RoutePlan.js';
-import type { SocialSignal } from './SocialSignal.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,22 +20,26 @@ import type {
 export namespace FareRecord {
   export type PropertyKeys =
     | 'airlineCode'
-    | 'bookingUrl'
-    | 'checkedBagFee'
-    | 'co2EmissionsKg'
+    | 'baseFareUsd'
+    | 'canonicalTargetId'
+    | 'checkedBagFeeUsd'
     | 'createdAt'
+    | 'departureDate'
+    | 'destinationCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'headlineFare'
-    | 'trueTotalCost'
+    | 'ontologyVerificationState'
+    | 'originCode'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly routePlan: $SingleLinkAccessor<RoutePlan>;
-    readonly socialSignal: $SingleLinkAccessor<SocialSignal>;
   }
 
   export interface Props {
@@ -47,27 +52,39 @@ export namespace FareRecord {
     /**
      *   property status: active
      *
-     *   display name: 'BookingUrl'
+     *   display name: 'BaseFareUsd'
      */
-    readonly bookingUrl: $PropType['string'] | undefined;
+    readonly baseFareUsd: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CheckedBagFee'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly checkedBagFee: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'Co2EmissionsKg'
+     *   display name: 'CheckedBagFeeUsd'
      */
-    readonly co2EmissionsKg: $PropType['double'] | undefined;
+    readonly checkedBagFeeUsd: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DepartureDate'
+     */
+    readonly departureDate: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DestinationCode'
+     */
+    readonly destinationCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +112,21 @@ export namespace FareRecord {
     /**
      *   property status: active
      *
-     *   display name: 'HeadlineFare'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly headlineFare: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TrueTotalCost'
+     *   display name: 'OriginCode'
      */
-    readonly trueTotalCost: $PropType['double'] | undefined;
+    readonly originCode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,7 +169,7 @@ export interface FareRecord extends $ObjectTypeDefinition {
     strictProps: FareRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FareRecord';
-    description: 'A single fare option returned by the tsubasa meta-search, ranked by true total cost (fare + checked-bag fee) rather than headline price.';
+    description: 'A single fare option discovered by tsubasa search, enriched with true total cost (fare + checked-bag fee) and CO₂ estimate.';
     displayName: 'Fare Record';
     icon: {
       type: 'blueprint';
@@ -155,14 +178,15 @@ export interface FareRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       routePlan: $ObjectMetadata.Link<RoutePlan, false>;
-      socialSignal: $ObjectMetadata.Link<SocialSignal, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -177,27 +201,39 @@ export interface FareRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BookingUrl'
+       *   display name: 'BaseFareUsd'
        */
-      bookingUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      baseFareUsd: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CheckedBagFee'
+       *   display name: 'CanonicalTargetId'
        */
-      checkedBagFee: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'Co2EmissionsKg'
+       *   display name: 'CheckedBagFeeUsd'
        */
-      co2EmissionsKg: $PropertyDef<'double', 'nullable', 'single'>;
+      checkedBagFeeUsd: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DepartureDate'
+       */
+      departureDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DestinationCode'
+       */
+      destinationCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +261,21 @@ export interface FareRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HeadlineFare'
+       *   display name: 'OntologyVerificationState'
        */
-      headlineFare: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TrueTotalCost'
+       *   display name: 'OriginCode'
        */
-      trueTotalCost: $PropertyDef<'double', 'nullable', 'single'>;
+      originCode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

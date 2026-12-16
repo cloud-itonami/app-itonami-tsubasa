@@ -17,15 +17,18 @@ import type {
 
 export namespace IdentityRecord {
   export type PropertyKeys =
-    | 'anonymousId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'expiresAt'
     | 'governanceStatus'
-    | 'isRevoked'
-    | 'lastUsedAt'
-    | 'sessionDurationMinutes'
+    | 'issuedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rotated'
+    | 'tokenHash'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -37,9 +40,9 @@ export namespace IdentityRecord {
     /**
      *   property status: active
      *
-     *   display name: 'AnonymousId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly anonymousId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,27 +70,45 @@ export namespace IdentityRecord {
     /**
      *   property status: active
      *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsRevoked'
+     *   display name: 'IssuedAt'
      */
-    readonly isRevoked: $PropType['boolean'] | undefined;
+    readonly issuedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastUsedAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastUsedAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SessionDurationMinutes'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly sessionDurationMinutes: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Rotated'
+     */
+    readonly rotated: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TokenHash'
+     */
+    readonly tokenHash: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface IdentityRecord extends $ObjectTypeDefinition {
     strictProps: IdentityRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IdentityRecord';
-    description: 'A privacy-preserving identity token used by tsubasa to maintain session continuity without tracking searchers.';
+    description: 'A privacy-preserving identity token record used for session-scoped search without persistent user tracking.';
     displayName: 'Identity Record';
     icon: {
       type: 'blueprint';
@@ -139,10 +160,10 @@ export interface IdentityRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       authorizedRoutePlans: $ObjectMetadata.Link<RoutePlan, true>;
@@ -154,9 +175,9 @@ export interface IdentityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AnonymousId'
+       *   display name: 'CanonicalTargetId'
        */
-      anonymousId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,27 +205,45 @@ export interface IdentityRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsRevoked'
+       *   display name: 'IssuedAt'
        */
-      isRevoked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastUsedAt'
+       *   display name: 'OntologyVerificationState'
        */
-      lastUsedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SessionDurationMinutes'
+       *   display name: 'RepositoryAnchorId'
        */
-      sessionDurationMinutes: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Rotated'
+       */
+      rotated: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TokenHash'
+       */
+      tokenHash: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

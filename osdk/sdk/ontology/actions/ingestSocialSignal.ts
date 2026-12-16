@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace ingestSocialSignal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    detectedRouteHint: {
+      displayName: 'DetectedRouteHint';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -23,11 +35,11 @@ export namespace ingestSocialSignal {
       nullable: false;
       type: 'boolean';
     };
-    engagementCount: {
-      displayName: 'EngagementCount';
+    engagementScore: {
+      displayName: 'EngagementScore';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'double';
     };
     entityId: {
       displayName: 'EntityId';
@@ -53,11 +65,11 @@ export namespace ingestSocialSignal {
       nullable: true;
       type: 'timestamp';
     };
-    isRelevant: {
-      displayName: 'IsRelevant';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     platform: {
       displayName: 'Platform';
@@ -65,17 +77,23 @@ export namespace ingestSocialSignal {
       nullable: false;
       type: 'string';
     };
-    postContent: {
-      displayName: 'PostContent';
+    postText: {
+      displayName: 'PostText';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    sentimentScore: {
-      displayName: 'SentimentScore';
+    processed: {
+      displayName: 'Processed';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'boolean';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,14 +110,18 @@ export namespace ingestSocialSignal {
   };
 
   /**
-   * Ingests a social media post into the ontology, classifies relevance, and computes sentiment score for potential fare enrichment.
+   * Ingests a social media signal, extracts route hints, and computes an initial engagement score.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly detectedRouteHint: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly engagementCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly engagementScore?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -109,13 +131,15 @@ export namespace ingestSocialSignal {
 
     readonly ingestedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly isRelevant?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly platform: ActionParam.PrimitiveType<'string'>;
 
-    readonly postContent: ActionParam.PrimitiveType<'string'>;
+    readonly postText: ActionParam.PrimitiveType<'string'>;
 
-    readonly sentimentScore: ActionParam.PrimitiveType<'double'>;
+    readonly processed?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace ingestSocialSignal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Ingests a social media post into the ontology, classifies relevance, and computes sentiment score for potential fare enrichment.
+     * Ingests a social media signal, extracts route hints, and computes an initial engagement score.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: ingestSocialSignal.Params,
@@ -140,30 +164,33 @@ export namespace ingestSocialSignal {
 }
 
 /**
- * Ingests a social media post into the ontology, classifies relevance, and computes sentiment score for potential fare enrichment.
+ * Ingests a social media signal, extracts route hints, and computes an initial engagement score.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"string">} detectedRouteHint
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"integer">} [engagementCount]
+ * @param {ActionParam.PrimitiveType<"double">} [engagementScore]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"timestamp">} [ingestedAt]
- * @param {ActionParam.PrimitiveType<"boolean">} [isRelevant]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} platform
- * @param {ActionParam.PrimitiveType<"string">} postContent
- * @param {ActionParam.PrimitiveType<"double">} sentimentScore
+ * @param {ActionParam.PrimitiveType<"string">} postText
+ * @param {ActionParam.PrimitiveType<"boolean">} [processed]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface ingestSocialSignal extends ActionDefinition<ingestSocialSignal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'ingestSocialSignal';
-    description: 'Ingests a social media post into the ontology, classifies relevance, and computes sentiment score for potential fare enrichment.';
+    description: 'Ingests a social media signal, extracts route hints, and computes an initial engagement score.';
     displayName: 'Ingest Social Signal';
     modifiedEntities: {
       SocialSignal: {

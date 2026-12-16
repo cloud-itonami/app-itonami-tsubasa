@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-tsubasa under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,22 +128,25 @@ export const objFareRecord = defineObject({
   apiName: "FareRecord",
   displayName: "Fare Record",
   pluralDisplayName: "Fare Records",
-  description: "A single fare option returned by the tsubasa meta-search, ranked by true total cost (fare + checked-bag fee) rather than headline price.",
+  description: "A single fare option discovered by tsubasa search, enriched with true total cost (fare + checked-bag fee) and CO₂ estimate.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    headlineFare: dbl(),
-    checkedBagFee: dbl(),
-    trueTotalCost: dbl(),
-    co2EmissionsKg: dbl(),
     airlineCode: str(),
-    bookingUrl: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    originCode: str(),
+    destinationCode: str(),
+    departureDate: ts(),
+    baseFareUsd: dbl(),
+    checkedBagFeeUsd: dbl(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -109,7 +156,7 @@ export const objRoutePlan = defineObject({
   apiName: "RoutePlan",
   displayName: "Route Plan",
   pluralDisplayName: "Route Plans",
-  description: "An origin-destination-date search plan that produces ranked fare options; tsubasa plans routes but never transacts bookings.",
+  description: "An origin–destination–date search envelope that groups ranked fare options and carries the compare summary (cheapest, greenest, fastest).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -117,39 +164,17 @@ export const objRoutePlan = defineObject({
     entityId: str(),
     originCode: str(),
     destinationCode: str(),
-    departureDate: ts(),
-    tripType: str(),
-    passengerCount: int(),
-    searchStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objSocialSignal = defineObject({
-  apiName: "SocialSignal",
-  displayName: "Social Signal",
-  pluralDisplayName: "Social Signals",
-  description: "An ingested social media post or signal used to enrich fare context, such as route popularity or airline reputation.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    platform: str(),
-    postContent: str(),
-    sentimentScore: dbl(),
-    engagementCount: int(),
-    ingestedAt: ts(),
-    isRelevant: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    searchDate: ts(),
+    rankAlgorithm: str(),
+    totalOptionsFound: int(),
+    cheapestOptionId: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -159,22 +184,53 @@ export const objFareDigest = defineObject({
   apiName: "FareDigest",
   displayName: "Fare Digest",
   pluralDisplayName: "Fare Digests",
-  description: "A periodic digest summarizing fare trends and anomalies across multiple route plans for a given time window.",
+  description: "A summarized digest of fare options for a route plan, produced by the digest method for downstream reporting and agent consumption.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    digestDate: ts(),
-    totalRoutesScanned: int(),
-    averageTrueTotalCost: dbl(),
-    lowestFareFound: dbl(),
-    anomalyCount: int(),
+    routePlanId: str(),
+    summaryText: str(),
+    averageCo2Kg: dbl(),
+    minTrueTotalCostUsd: dbl(),
+    maxTrueTotalCostUsd: dbl(),
     generatedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objSocialSignal = defineObject({
+  apiName: "SocialSignal",
+  displayName: "Social Signal",
+  pluralDisplayName: "Social Signals",
+  description: "An ingested social media signal (post, mention, or trend) that may influence fare demand or route popularity.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    platform: str(),
+    postText: str(),
+    detectedRouteHint: str(),
+    engagementScore: dbl(),
+    ingestedAt: ts(),
+    processed: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -184,20 +240,23 @@ export const objIdentityRecord = defineObject({
   apiName: "IdentityRecord",
   displayName: "Identity Record",
   pluralDisplayName: "Identity Records",
-  description: "A privacy-preserving identity token used by tsubasa to maintain session continuity without tracking searchers.",
+  description: "A privacy-preserving identity token record used for session-scoped search without persistent user tracking.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    anonymousId: str(),
-    sessionDurationMinutes: int(),
-    isRevoked: bool(),
-    lastUsedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    tokenHash: str(),
+    issuedAt: ts(),
+    expiresAt: ts(),
+    rotated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -207,28 +266,31 @@ export const objOpenFlightsSnapshot = defineObject({
   apiName: "OpenFlightsSnapshot",
   displayName: "OpenFlights Snapshot",
   pluralDisplayName: "OpenFlights Snapshots",
-  description: "A cached snapshot of OpenFlights airport and airline reference data used for route validation and enrichment.",
+  description: "A point-in-time snapshot of OpenFlights route and airport data used to enrich fare search with route topology.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    sourceVersion: str(),
+    snapshotDate: ts(),
     airportCount: int(),
-    airlineCount: int(),
-    isCurrent: bool(),
-    fetchedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    routeCount: int(),
+    sourceUrl: str(),
+    refreshedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRoutePlanHasFareRecords = defineLink({
-  apiName: "routePlanHasFareRecords",
+export const linkRoutePlanContainsFareRecord = defineLink({
+  apiName: "routePlanContainsFareRecord",
   one: {
     object: objRoutePlan,
     metadata: {
@@ -250,46 +312,46 @@ export const linkRoutePlanHasFareRecords = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkFareRecordEnrichedBySocialSignal = defineLink({
-  apiName: "fareRecordEnrichedBySocialSignal",
-  one: {
-    object: objSocialSignal,
-    metadata: {
-      apiName: "enrichedFareRecords",
-      displayName: "enrichedFareRecords",
-      pluralDisplayName: "enrichedFareRecords",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFareRecord,
-    metadata: {
-      apiName: "socialSignal",
-      displayName: "socialSignal",
-      pluralDisplayName: "socialSignal",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkRoutePlanAggregatedIntoDigest = defineLink({
-  apiName: "routePlanAggregatedIntoDigest",
+export const linkRoutePlanHasFareDigest = defineLink({
+  apiName: "routePlanHasFareDigest",
   one: {
     object: objRoutePlan,
     metadata: {
-      apiName: "aggregatedRoutePlans",
-      displayName: "aggregatedRoutePlans",
-      pluralDisplayName: "aggregatedRoutePlans",
+      apiName: "fareDigests",
+      displayName: "fareDigests",
+      pluralDisplayName: "fareDigests",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFareDigest,
     metadata: {
-      apiName: "fareDigest",
-      displayName: "fareDigest",
-      pluralDisplayName: "fareDigest",
+      apiName: "routePlan",
+      displayName: "routePlan",
+      pluralDisplayName: "routePlan",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSocialSignalHintsRoutePlan = defineLink({
+  apiName: "socialSignalHintsRoutePlan",
+  one: {
+    object: objSocialSignal,
+    metadata: {
+      apiName: "hintedRoutePlans",
+      displayName: "hintedRoutePlans",
+      pluralDisplayName: "hintedRoutePlans",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objRoutePlan,
+    metadata: {
+      apiName: "socialSignal",
+      displayName: "socialSignal",
+      pluralDisplayName: "socialSignal",
       visibility: "NORMAL",
     },
   },
@@ -319,14 +381,14 @@ export const linkIdentityRecordAuthorizesRoutePlan = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkOpenFlightsSnapshotValidatesRoutePlan = defineLink({
-  apiName: "openFlightsSnapshotValidatesRoutePlan",
+export const linkOpenFlightsSnapshotEnrichesRoutePlan = defineLink({
+  apiName: "openFlightsSnapshotEnrichesRoutePlan",
   one: {
     object: objOpenFlightsSnapshot,
     metadata: {
-      apiName: "validatedRoutePlans",
-      displayName: "validatedRoutePlans",
-      pluralDisplayName: "validatedRoutePlans",
+      apiName: "enrichedRoutePlans",
+      displayName: "enrichedRoutePlans",
+      pluralDisplayName: "enrichedRoutePlans",
       visibility: "NORMAL",
     },
   },
@@ -342,36 +404,63 @@ export const linkOpenFlightsSnapshotValidatesRoutePlan = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "tsubasaFareDiscoveryToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "tsubasaFareDiscoveryGovernedRecords",
+      displayName: "tsubasaFareDiscoveryGovernedRecords",
+      pluralDisplayName: "tsubasaFareDiscoveryGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFareRecord,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "tsubasaFareDiscoveryToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "tsubasaFareDiscoveryDomainItems",
+      displayName: "tsubasaFareDiscoveryDomainItems",
+      pluralDisplayName: "tsubasaFareDiscoveryDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objFareRecord,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionSearchAndRankFares = defineCreateObjectAction({
   objectType: objRoutePlan,
   apiName: "search-and-rank-fares",
   displayName: "Search and Rank Fares",
-  description: "Initiates a fare search for the given origin-destination-date, retrieves options from the search provider, and ranks them by true total cost, greenest, and fastest.",
+  description: "Executes a fare search for an origin–destination–date query, ranks results by true total cost, and flags the cheapest, greenest, and fastest options.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     originCode: reqStr(),
     destinationCode: reqStr(),
-    departureDate: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionIngestSocialSignal = defineCreateObjectAction({
-  objectType: objSocialSignal,
-  apiName: "ingest-social-signal",
-  displayName: "Ingest Social Signal",
-  description: "Ingests a social media post into the ontology, classifies relevance, and computes sentiment score for potential fare enrichment.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    platform: reqStr(),
-    postContent: reqStr(),
-    sentimentScore: reqDbl(),
+    searchDate: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -384,13 +473,32 @@ export const actionGenerateFareDigest = defineCreateObjectAction({
   objectType: objFareDigest,
   apiName: "generate-fare-digest",
   displayName: "Generate Fare Digest",
-  description: "Aggregates all completed route plans within a time window into a digest, computing averages, anomalies, and trend summaries.",
+  description: "Produces a summarized digest of all fare options within a route plan, including average CO₂ and cost range.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    digestDate: reqTs(),
-    totalRoutesScanned: reqInt(),
-    averageTrueTotalCost: reqDbl(),
+    routePlanId: reqStr(),
+    summaryText: reqStr(),
+    averageCo2Kg: reqDbl(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionIngestSocialSignal = defineCreateObjectAction({
+  objectType: objSocialSignal,
+  apiName: "ingest-social-signal",
+  displayName: "Ingest Social Signal",
+  description: "Ingests a social media signal, extracts route hints, and computes an initial engagement score.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    platform: reqStr(),
+    postText: reqStr(),
+    detectedRouteHint: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -403,13 +511,13 @@ export const actionRotateIdentityToken = defineCreateObjectAction({
   objectType: objIdentityRecord,
   apiName: "rotate-identity-token",
   displayName: "Rotate Identity Token",
-  description: "Creates a new anonymous identity token and revokes the previous one, maintaining session continuity without persistent tracking.",
+  description: "Issues a new identity token, invalidates the previous one, and enforces the egress-permitted posture check.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    anonymousId: reqStr(),
-    sessionDurationMinutes: reqInt(),
-    isRevoked: reqBool(),
+    tokenHash: reqStr(),
+    issuedAt: reqTs(),
+    expiresAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -422,13 +530,13 @@ export const actionRefreshOpenflightsSnapshot = defineCreateObjectAction({
   objectType: objOpenFlightsSnapshot,
   apiName: "refresh-openflights-snapshot",
   displayName: "Refresh OpenFlights Snapshot",
-  description: "Fetches the latest OpenFlights airport and airline reference data, validates integrity, and marks the new snapshot as current.",
+  description: "Pulls the latest OpenFlights airport and route data and creates a new timestamped snapshot.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    sourceVersion: reqStr(),
+    snapshotDate: reqTs(),
     airportCount: reqInt(),
-    airlineCount: reqInt(),
+    routeCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -441,13 +549,13 @@ export const actionStripAffiliateParams = defineCreateObjectAction({
   objectType: objFareRecord,
   apiName: "strip-affiliate-params",
   displayName: "Strip Affiliate Parameters",
-  description: "Removes all affiliate and tracking parameters from the booking URL, ensuring the link points directly to the airline's own booking page.",
+  description: "Removes affiliate and tracking query parameters from the onward booking link, enforcing the Skyscanner inversion commitment.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    headlineFare: reqDbl(),
-    checkedBagFee: reqDbl(),
-    trueTotalCost: reqDbl(),
+    airlineCode: reqStr(),
+    originCode: reqStr(),
+    destinationCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

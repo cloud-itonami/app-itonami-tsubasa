@@ -14,23 +14,23 @@ export namespace stripAffiliateParams {
     airlineCode: {
       displayName: 'AirlineCode';
       multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    bookingUrl: {
-      displayName: 'BookingUrl';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
-    };
-    checkedBagFee: {
-      displayName: 'CheckedBagFee';
-      multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    baseFareUsd: {
+      displayName: 'BaseFareUsd';
+      multiplicity: false;
+      nullable: true;
       type: 'double';
     };
-    co2EmissionsKg: {
-      displayName: 'Co2EmissionsKg';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    checkedBagFeeUsd: {
+      displayName: 'CheckedBagFeeUsd';
       multiplicity: false;
       nullable: true;
       type: 'double';
@@ -40,6 +40,18 @@ export namespace stripAffiliateParams {
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    departureDate: {
+      displayName: 'DepartureDate';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    destinationCode: {
+      displayName: 'DestinationCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -65,17 +77,23 @@ export namespace stripAffiliateParams {
       nullable: false;
       type: 'string';
     };
-    headlineFare: {
-      displayName: 'HeadlineFare';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
-    trueTotalCost: {
-      displayName: 'TrueTotalCost';
+    originCode: {
+      displayName: 'OriginCode';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,18 +110,22 @@ export namespace stripAffiliateParams {
   };
 
   /**
-   * Removes all affiliate and tracking parameters from the booking URL, ensuring the link points directly to the airline's own booking page.
+   * Removes affiliate and tracking query parameters from the onward booking link, enforcing the Skyscanner inversion commitment.
    */
   export interface Params {
-    readonly airlineCode?: ActionParam.PrimitiveType<'string'> | null;
+    readonly airlineCode: ActionParam.PrimitiveType<'string'>;
 
-    readonly bookingUrl?: ActionParam.PrimitiveType<'string'> | null;
+    readonly baseFareUsd?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly checkedBagFee: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly co2EmissionsKg?: ActionParam.PrimitiveType<'double'> | null;
+    readonly checkedBagFeeUsd?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly departureDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly destinationCode: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -113,9 +135,11 @@ export namespace stripAffiliateParams {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly headlineFare: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly trueTotalCost: ActionParam.PrimitiveType<'double'>;
+    readonly originCode: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace stripAffiliateParams {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Removes all affiliate and tracking parameters from the booking URL, ensuring the link points directly to the airline's own booking page.
+     * Removes affiliate and tracking query parameters from the onward booking link, enforcing the Skyscanner inversion commitment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: stripAffiliateParams.Params,
@@ -140,30 +164,33 @@ export namespace stripAffiliateParams {
 }
 
 /**
- * Removes all affiliate and tracking parameters from the booking URL, ensuring the link points directly to the airline's own booking page.
+ * Removes affiliate and tracking query parameters from the onward booking link, enforcing the Skyscanner inversion commitment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [airlineCode]
- * @param {ActionParam.PrimitiveType<"string">} [bookingUrl]
- * @param {ActionParam.PrimitiveType<"double">} checkedBagFee
- * @param {ActionParam.PrimitiveType<"double">} [co2EmissionsKg]
+ * @param {ActionParam.PrimitiveType<"string">} airlineCode
+ * @param {ActionParam.PrimitiveType<"double">} [baseFareUsd]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"double">} [checkedBagFeeUsd]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"timestamp">} [departureDate]
+ * @param {ActionParam.PrimitiveType<"string">} destinationCode
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} headlineFare
- * @param {ActionParam.PrimitiveType<"double">} trueTotalCost
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} originCode
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface stripAffiliateParams extends ActionDefinition<stripAffiliateParams.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'stripAffiliateParams';
-    description: "Removes all affiliate and tracking parameters from the booking URL, ensuring the link points directly to the airline's own booking page.";
+    description: 'Removes affiliate and tracking query parameters from the onward booking link, enforcing the Skyscanner inversion commitment.';
     displayName: 'Strip Affiliate Parameters';
     modifiedEntities: {
       FareRecord: {
